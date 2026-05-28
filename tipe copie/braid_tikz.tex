@@ -1,0 +1,647 @@
+\documentclass{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usepackage{braids}
+
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+
+\begin{document}
+
+\section*{Preuve que \(\Delta_n\sigma_i^{-1}\in B_n^+\)}
+
+On veut prouver que, pour tout
+\[
+i\in\llbracket 1,n-1\rrbracket,
+\]
+on a
+\[
+\Delta_n\sigma_i^{-1}\in B_n^+.
+\]
+
+\section*{1. Les objets}
+
+\begin{itemize}
+\item \(B_n\) est le groupe de tresses \`a \(n\) brins. Il est engendr\'e par
+\[
+\sigma_1,\ldots,\sigma_{n-1}
+\]
+et leurs inverses.
+
+\item \(B_n^+\) est le mono\"ide positif des tresses. Il est engendr\'e seulement par
+\[
+\sigma_1,\ldots,\sigma_{n-1},
+\]
+sans utiliser les inverses.
+
+\item \(S_n\) est le groupe sym\'etrique. Il est engendr\'e par les transpositions adjacentes
+\[
+s_i=(i,i+1).
+\]
+\end{itemize}
+
+Il existe une projection naturelle
+\[
+\pi:B_n\longrightarrow S_n
+\]
+d\'efinie par
+\[
+\pi(\sigma_i)=s_i.
+\]
+
+Autrement dit, une tresse agit sur les positions finales des brins.
+
+\section*{2. Théorème de Matsumoto (admis)}
+
+On admet le théorème suivant.
+
+\medskip
+
+\noindent
+\textbf{Théorème de Matsumoto (relèvement positif).}
+Soit \(w\in S_n\). Si
+\[
+w=s_{i_1}\cdots s_{i_k}
+\]
+est une \'ecriture r\'eduite de \(w\), alors le mot positif
+\[
+\widetilde w=\sigma_{i_1}\cdots\sigma_{i_k}
+\]
+est bien d\'efini dans \(B_n^+\). On l'appelle le rel\`evement positif de \(w\).
+
+De plus, si
+\[
+\ell(ws_i)=\ell(w)+1,
+\]
+alors
+\[
+\widetilde{ws_i}=\widetilde w\,\sigma_i.
+\]
+
+Enfin, la tresse fondamentale \(\Delta_n\) est le rel\`evement positif de la permutation maximale
+\[
+w_0=[n,n-1,\ldots,1].
+\]
+Ainsi,
+\[
+\Delta_n=\widetilde{w_0}.
+\]
+
+\section*{3. Preuve}
+
+Fixons
+\[
+i\in\llbracket 1,n-1\rrbracket.
+\]
+
+On consid\`ere la permutation
+\[
+w_0s_i.
+\]
+
+Comme \(w_0\) est la permutation de longueur maximale, multiplier \`a droite par \(s_i\) enl\`eve exactement une inversion. Donc
+\[
+\ell(w_0s_i)=\ell(w_0)-1.
+\]
+
+On pose
+\[
+c_i=\widetilde{w_0s_i}.
+\]
+
+Par d\'efinition du rel\`evement positif,
+\[
+c_i\in B_n^+.
+\]
+
+Maintenant,
+\[
+(w_0s_i)s_i=w_0.
+\]
+
+Et comme
+\[
+\ell(w_0)=\ell(w_0s_i)+1,
+\]
+le lemme donne
+\[
+\widetilde{(w_0s_i)s_i}
+=
+\widetilde{w_0s_i}\,\sigma_i.
+\]
+
+Donc
+\[
+\widetilde{w_0}
+=
+c_i\sigma_i.
+\]
+
+Or
+\[
+\widetilde{w_0}=\Delta_n.
+\]
+
+Ainsi,
+\[
+c_i\sigma_i=\Delta_n.
+\]
+
+En multipliant \`a droite par \(\sigma_i^{-1}\) dans le groupe \(B_n\), on obtient
+\[
+c_i=\Delta_n\sigma_i^{-1}.
+\]
+
+Mais on sait d\'ej\`a que
+\[
+c_i\in B_n^+.
+\]
+
+Donc
+\[
+\boxed{\Delta_n\sigma_i^{-1}\in B_n^+.}
+\]
+
+\section*{4. Exemple dans \(B_3\)}
+
+Dans \(B_3\), on a
+\[
+\Delta_3=\sigma_1\sigma_2\sigma_1.
+\]
+
+Mais la relation de tresse donne aussi
+\[
+\sigma_1\sigma_2\sigma_1
+=
+\sigma_2\sigma_1\sigma_2.
+\]
+
+Donc
+\[
+\Delta_3=\sigma_1\sigma_2\sigma_1
+=
+\sigma_2\sigma_1\sigma_2.
+\]
+
+Pour \(i=1\),
+\[
+\Delta_3\sigma_1^{-1}
+=
+(\sigma_1\sigma_2\sigma_1)\sigma_1^{-1}
+=
+\sigma_1\sigma_2.
+\]
+Donc
+\[
+\Delta_3\sigma_1^{-1}\in B_3^+.
+\]
+
+Pour \(i=2\), on utilise l'autre \'ecriture de \(\Delta_3\) :
+\[
+\Delta_3\sigma_2^{-1}
+=
+(\sigma_2\sigma_1\sigma_2)\sigma_2^{-1}
+=
+\sigma_2\sigma_1.
+\]
+Donc
+\[
+\Delta_3\sigma_2^{-1}\in B_3^+.
+\]
+
+\section*{5. Phrase \`a retenir}
+
+M\^eme si
+\[
+\Delta_n\sigma_i^{-1}
+\]
+contient formellement un inverse, cette tresse est \'egale dans \(B_n\) \`a un mot positif. Ce mot positif est
+\[
+c_i=\widetilde{w_0s_i}.
+\]
+
+\section*{6. Preuve alg\'ebrique de la relation de conjugaison}
+
+On veut prouver
+\[
+\Delta_n\sigma_j\Delta_n^{-1}
+=
+\sigma_{n-j}.
+\]
+
+Il suffit de montrer
+\[
+\Delta_n\sigma_j=\sigma_{n-j}\Delta_n.
+\]
+
+On utilise l'\'ecriture triangulaire invers\'ee de \(\Delta_n\) :
+\[
+\Delta_n
+=
+R_1R_2\cdots R_{n-1},
+\qquad
+R_k=\sigma_k\sigma_{k-1}\cdots\sigma_1.
+\]
+
+Cette \'ecriture est \'equivalente \`a l'\'ecriture habituelle
+\[
+\Delta_n=
+(\sigma_1\cdots\sigma_{n-1})
+(\sigma_1\cdots\sigma_{n-2})
+\cdots
+\sigma_1,
+\]
+et s'obtient uniquement avec les relations de tresses.
+
+\subsection*{Lemme de glissement}
+
+Pour tout \(k\geq 2\), on a
+\[
+R_k\sigma_k=\sigma_{k-1}R_k.
+\]
+
+En effet,
+\[
+R_k\sigma_k
+=
+\sigma_k\sigma_{k-1}\cdots\sigma_1\sigma_k.
+\]
+Comme \(\sigma_k\) commute avec \(\sigma_1,\dots,\sigma_{k-2}\), on peut faire remonter le dernier \(\sigma_k\) jusqu'\`a \(\sigma_{k-1}\) :
+\[
+R_k\sigma_k
+=
+\sigma_k\sigma_{k-1}\sigma_k\sigma_{k-2}\cdots\sigma_1.
+\]
+Puis la relation de tresse donne
+\[
+\sigma_k\sigma_{k-1}\sigma_k
+=
+\sigma_{k-1}\sigma_k\sigma_{k-1}.
+\]
+Donc
+\[
+R_k\sigma_k
+=
+\sigma_{k-1}\sigma_k\sigma_{k-1}\cdots\sigma_1
+=
+\sigma_{k-1}R_k.
+\]
+
+\subsection*{Exemple de glissement : le cas \(j=n-1\)}
+
+On calcule
+\[
+\Delta_n\sigma_{n-1}
+=
+R_1R_2\cdots R_{n-2}R_{n-1}\sigma_{n-1}.
+\]
+Avec le lemme,
+\[
+R_{n-1}\sigma_{n-1}
+=
+\sigma_{n-2}R_{n-1}.
+\]
+Donc
+\[
+\Delta_n\sigma_{n-1}
+=
+R_1R_2\cdots R_{n-2}\sigma_{n-2}R_{n-1}.
+\]
+On applique encore le lemme :
+\[
+R_{n-2}\sigma_{n-2}
+=
+\sigma_{n-3}R_{n-2}.
+\]
+En recommen\c{c}ant, le g\'en\'erateur descend successivement :
+\[
+\sigma_{n-1}\longrightarrow\sigma_{n-2}\longrightarrow\cdots\longrightarrow\sigma_1.
+\]
+On obtient finalement
+\[
+\Delta_n\sigma_{n-1}
+=
+\sigma_1\Delta_n.
+\]
+Donc
+\[
+\Delta_n\sigma_{n-1}\Delta_n^{-1}
+=
+\sigma_1.
+\]
+
+\subsection*{Cas g\'en\'eral : preuve par r\'ecurrence}
+
+On prouve par r\'ecurrence sur \(n\) la propri\'et\'e
+\[
+(\mathcal P_n)\qquad
+\forall j\in\llbracket 1,n-1\rrbracket,\quad
+\Delta_n\sigma_j=\sigma_{n-j}\Delta_n.
+\]
+
+On pose
+\[
+P_m=\sigma_1\sigma_2\cdots\sigma_m,
+\qquad
+R_m=\sigma_m\sigma_{m-1}\cdots\sigma_1.
+\]
+On utilise les deux \'ecritures triangulaires de \(\Delta_n\) :
+\[
+\Delta_n=P_{n-1}\Delta_{n-1}
+\]
+et
+\[
+\Delta_n=\Delta_{n-1}R_{n-1}.
+\]
+Ces deux \'ecritures sont \'equivalentes par les relations de tresses.
+
+Voici d'o\`u vient la deuxi\`eme \'ecriture. Par d\'efinition,
+\[
+\Delta_n
+=
+(\sigma_1\cdots\sigma_{n-1})
+(\sigma_1\cdots\sigma_{n-2})
+\cdots
+(\sigma_1\sigma_2)\sigma_1.
+\]
+Le premier facteur est \(P_{n-1}\), donc on lit directement
+\[
+\Delta_n=P_{n-1}\Delta_{n-1}.
+\]
+
+Mais \(\Delta_n\) peut aussi s'\'ecrire sous forme triangulaire invers\'ee :
+\[
+\Delta_n
+=
+\sigma_1
+(\sigma_2\sigma_1)
+(\sigma_3\sigma_2\sigma_1)
+\cdots
+(\sigma_{n-1}\cdots\sigma_1).
+\]
+Avec la notation \(R_m=\sigma_m\cdots\sigma_1\), cela donne
+\[
+\Delta_n=R_1R_2\cdots R_{n-1}.
+\]
+Or
+\[
+\Delta_{n-1}=R_1R_2\cdots R_{n-2}.
+\]
+Donc
+\[
+\Delta_n
+=
+R_1R_2\cdots R_{n-2}R_{n-1}
+=
+\Delta_{n-1}R_{n-1}.
+\]
+
+\medskip
+
+\noindent
+Point de rigueur : passer de l'\'ecriture
+\[
+P_{n-1}P_{n-2}\cdots P_1
+\]
+\`a l'\'ecriture
+\[
+R_1R_2\cdots R_{n-1}
+\]
+se d\'emontre aussi par les relations de tresses. Plus pr\'ecis\'ement, on montre par r\'ecurrence que
+\[
+P_mP_{m-1}\cdots P_1
+=
+R_1R_2\cdots R_m.
+\]
+Le cas \(m=1\) est imm\'ediat. Pour passer de \(m-1\) \`a \(m\), on fait glisser le nouveau g\'en\'erateur \(\sigma_m\) \`a travers le triangle d\'ej\`a construit, en utilisant uniquement :
+\[
+\sigma_a\sigma_b=\sigma_b\sigma_a
+\quad (|a-b|\geq 2)
+\]
+et
+\[
+\sigma_a\sigma_{a+1}\sigma_a
+=
+\sigma_{a+1}\sigma_a\sigma_{a+1}.
+\]
+
+Dans l'oral, pour \'eviter cette preuve technique, on peut choisir comme d\'efinition de \(\Delta_n\) l'\'ecriture triangulaire invers\'ee
+\[
+\Delta_n=R_1R_2\cdots R_{n-1}.
+\]
+Alors l'\'egalit\'e
+\[
+\Delta_n=\Delta_{n-1}R_{n-1}
+\]
+est imm\'ediate.
+
+\subsubsection*{Premier lemme local}
+
+Si \(1\leq j<m\), alors
+\[
+P_m\sigma_j=\sigma_{j+1}P_m.
+\]
+En effet,
+\[
+P_m\sigma_j
+=
+\sigma_1\cdots\sigma_j\sigma_{j+1}\cdots\sigma_m\sigma_j.
+\]
+Le dernier \(\sigma_j\) commute avec \(\sigma_{j+2},\ldots,\sigma_m\), donc
+\[
+P_m\sigma_j
+=
+\sigma_1\cdots\sigma_j\sigma_{j+1}\sigma_j\sigma_{j+2}\cdots\sigma_m.
+\]
+Avec la relation de tresse
+\[
+\sigma_j\sigma_{j+1}\sigma_j
+=
+\sigma_{j+1}\sigma_j\sigma_{j+1},
+\]
+on obtient
+\[
+P_m\sigma_j
+=
+\sigma_1\cdots\sigma_{j-1}
+\sigma_{j+1}\sigma_j\sigma_{j+1}
+\sigma_{j+2}\cdots\sigma_m.
+\]
+Enfin, \(\sigma_{j+1}\) commute avec \(\sigma_1,\ldots,\sigma_{j-1}\), donc
+\[
+P_m\sigma_j=\sigma_{j+1}P_m.
+\]
+
+\subsubsection*{Deuxi\`eme lemme local}
+
+On a d\'ej\`a montr\'e :
+\[
+R_m\sigma_m=\sigma_{m-1}R_m.
+\]
+
+\subsubsection*{H\'er\'edit\'e : cas \(1\leq j\leq n-2\)}
+
+On suppose \((\mathcal P_{n-1})\) vraie. Comme
+\[
+\Delta_n=P_{n-1}\Delta_{n-1},
+\]
+on a
+\[
+\Delta_n\sigma_j
+=
+P_{n-1}\Delta_{n-1}\sigma_j.
+\]
+Par l'hypoth\`ese de r\'ecurrence dans \(B_{n-1}\),
+\[
+\Delta_{n-1}\sigma_j
+=
+\sigma_{(n-1)-j}\Delta_{n-1}.
+\]
+Donc
+\[
+\Delta_n\sigma_j
+=
+P_{n-1}\sigma_{n-1-j}\Delta_{n-1}.
+\]
+Comme \(n-1-j<n-1\), le premier lemme local donne
+\[
+P_{n-1}\sigma_{n-1-j}
+=
+\sigma_{n-j}P_{n-1}.
+\]
+Ainsi
+\[
+\Delta_n\sigma_j
+=
+\sigma_{n-j}P_{n-1}\Delta_{n-1}
+=
+\sigma_{n-j}\Delta_n.
+\]
+
+\subsubsection*{H\'er\'edit\'e : cas \(j=n-1\)}
+
+Cette fois on utilise l'autre \'ecriture :
+\[
+\Delta_n=\Delta_{n-1}R_{n-1}.
+\]
+Alors
+\[
+\Delta_n\sigma_{n-1}
+=
+\Delta_{n-1}R_{n-1}\sigma_{n-1}.
+\]
+Par le deuxi\`eme lemme local,
+\[
+R_{n-1}\sigma_{n-1}
+=
+\sigma_{n-2}R_{n-1}.
+\]
+Donc
+\[
+\Delta_n\sigma_{n-1}
+=
+\Delta_{n-1}\sigma_{n-2}R_{n-1}.
+\]
+Par l'hypoth\`ese de r\'ecurrence dans \(B_{n-1}\),
+\[
+\Delta_{n-1}\sigma_{n-2}
+=
+\sigma_1\Delta_{n-1}.
+\]
+Donc
+\[
+\Delta_n\sigma_{n-1}
+=
+\sigma_1\Delta_{n-1}R_{n-1}
+=
+\sigma_1\Delta_n.
+\]
+C'est bien la formule cherch\'ee car
+\[
+n-(n-1)=1.
+\]
+
+La r\'ecurrence est termin\'ee. On a donc
+\[
+\Delta_n\sigma_j=\sigma_{n-j}\Delta_n.
+\]
+En multipliant \`a droite par \(\Delta_n^{-1}\), on obtient
+\[
+\Delta_n\sigma_j\Delta_n^{-1}
+=
+\sigma_{n-j}.
+\]
+
+\section*{7. Exemple alg\'ebrique dans \(B_5\)}
+
+Dans \(B_5\), prenons \(j=2\). Comme
+\[
+\Delta_5=P_4\Delta_4,
+\]
+on a
+\[
+\Delta_5\sigma_2
+=
+P_4\Delta_4\sigma_2.
+\]
+Dans \(B_4\), l'hypoth\`ese de r\'ecurrence donne
+\[
+\Delta_4\sigma_2=\sigma_{4-2}\Delta_4=\sigma_2\Delta_4.
+\]
+Donc
+\[
+\Delta_5\sigma_2
+=
+P_4\sigma_2\Delta_4.
+\]
+Le premier lemme local donne
+\[
+P_4\sigma_2=\sigma_3P_4.
+\]
+Donc
+\[
+\Delta_5\sigma_2
+=
+\sigma_3P_4\Delta_4
+=
+\sigma_3\Delta_5.
+\]
+Ainsi
+\[
+\Delta_5\sigma_2\Delta_5^{-1}=\sigma_3.
+\]
+
+\section*{8. Exemple simple de permutation vers mot dans \(B_3\)}
+
+On cherche \`a trouver un mot de tresse positif reliant la permutation de d\'epart \([1, 2, 3]\) \`a la permutation cible \([2, 3, 1]\).
+
+Cette d\'emarche est tout \`a fait analogue au calcul de l'inverse d'une matrice par la m\'ethode de Gauss-Jordan (voir figure ci-dessous). De m\^eme que l'on applique des op\'erations \'el\'ementaires sur les lignes d'un syst\`eme augment\'e \((A \mid I)\) pour obtenir \((I \mid A^{-1})\), on applique ici des transpositions adjacentes (les transpositions des brins) sur la permutation de d\'epart pour obtenir la permutation cible, tout en accumulant ces transpositions sur la partie droite pour construire pas \`a pas le mot de tresse.
+
+On pr\'esente ainsi le calcul sous forme de tableau augment\'e :
+
+\[
+\begin{array}{ccc|ccc|cl}
+\text{\textbf{Permutation courante}} & & \text{\textbf{Permutation cible}} & & \text{\textbf{Mot accumul\'e}} & \text{\textbf{Op\'eration effectu\'ee}} \\
+\hline
+\begin{pmatrix} 1 & 2 & 3 \end{pmatrix} & & \begin{pmatrix} 2 & 3 & 1 \end{pmatrix} & & \varepsilon & \text{D\'epart} \\
+\begin{pmatrix} 2 & 1 & 3 \end{pmatrix} & & \begin{pmatrix} 2 & 3 & 1 \end{pmatrix} & & \sigma_1 & \text{\'Echange adj. aux pos. 1 et 2 } (s_1) \\
+\begin{pmatrix} 2 & 3 & 1 \end{pmatrix} & & \begin{pmatrix} 2 & 3 & 1 \end{pmatrix} & & \sigma_1\sigma_2 & \text{\'Echange adj. aux pos. 2 et 3 } (s_2)
+\end{array}
+\]
+
+\medskip
+L'algorithme s'arr\^ete puisque la permutation cible \([2, 3, 1]\) est atteinte sur la gauche. Le mot de tresse r\'esultant sur la droite est bien $\sigma_1\sigma_2$.
+
+Le diagramme de la tresse obtenue $\sigma_1\sigma_2$ dessin\'e avec la librairie \texttt{braids} est le suivant :
+
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \braid[number of strands=3, thick, style strands={1}{draw=red!80}, style strands={2}{draw=green!70!black}, style strands={3}{draw=blue!80}] s_1 s_2;
+\end{tikzpicture}
+\end{center}
+
+\end{document}

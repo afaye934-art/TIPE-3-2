@@ -1,0 +1,726 @@
+\documentclass{beamer}
+\usepackage{tikz}
+\usepackage{braids}
+\usepackage{adjustbox}
+\usepackage{amsmath}
+\providecommand{\llbracket}{[\![}
+\providecommand{\rrbracket}{]\!]}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{graphicx}
+\usepackage{listings}
+
+\definecolor{MainBlue}{HTML}{12355B}
+\definecolor{DeepBlue}{HTML}{0B1F33}
+\definecolor{AccentOrange}{HTML}{E67E22}
+\definecolor{AccentGreen}{HTML}{2A9D8F}
+\definecolor{SoftBg}{HTML}{F4F8FB}
+\definecolor{CardBg}{HTML}{FFFFFF}
+\definecolor{SoftLine}{HTML}{D8E3EA}
+
+\setbeamercolor{normal text}{fg=black,bg=SoftBg}
+\setbeamercolor{structure}{fg=MainBlue}
+\setbeamercolor{frametitle}{fg=white,bg=MainBlue}
+\setbeamercolor{title}{fg=white,bg=DeepBlue}
+\setbeamercolor{item projected}{fg=white,bg=MainBlue}
+\setbeamercolor{block title}{fg=white,bg=MainBlue}
+\setbeamercolor{block body}{fg=black,bg=CardBg}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{items}[circle]
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.95cm,dp=0.25cm,leftskip=0.55cm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}
+}
+\setbeamertemplate{footline}{
+  \hfill
+  \color{MainBlue}\scriptsize\insertframenumber/\inserttotalframenumber
+  \hspace{0.35cm}\vspace{0.18cm}
+}
+\setbeamertemplate{background}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[SoftBg] (current page.south west) rectangle (current page.north east);
+    \fill[MainBlue!7] ([xshift=-1.5cm,yshift=1.2cm]current page.south east) circle (3.2cm);
+    \fill[AccentOrange!10] ([xshift=0.8cm,yshift=-0.6cm]current page.north west) circle (2.4cm);
+  \end{tikzpicture}
+}
+
+\newcommand{\redarrow}{\textcolor{AccentOrange}{\ensuremath{\longrightarrow}}}
+
+\lstset{
+  language=Caml,
+  basicstyle=\ttfamily\tiny,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={â}{{\^a}}1 {ç}{{\c{c}}}1 {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1 {ù}{{\`u}}1 {Â}{{\^A}}1 {Ç}{{\c{C}}}1 {É}{{\'E}}1 {È}{{\`E}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1 {œ}{{\oe}}1 {Œ}{{\OE}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1
+}
+
+\title{Cryptographie par tresses}
+\subtitle{Protocole a trois passes, forme normale et comparaison experimentale}
+\author{TIPE}
+\date{}
+
+\begin{document}
+
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[DeepBlue] (current page.south west) rectangle (current page.north east);
+  \fill[AccentOrange] ([xshift=-1.5cm,yshift=-0.4cm]current page.north east) circle (2.8cm);
+  \fill[AccentGreen!80!black] ([xshift=0.8cm,yshift=0.6cm]current page.south west) circle (2.5cm);
+  \draw[white!25,line width=1.1pt] (0.9,1.1) .. controls (2.2,2.8) and (1.4,4.0) .. (3.1,5.7);
+  \draw[AccentOrange!85,line width=1.1pt] (1.5,1.1) .. controls (3.0,2.7) and (2.0,4.2) .. (3.7,5.7);
+  \draw[AccentGreen!85,line width=1.1pt] (2.1,1.1) .. controls (3.6,2.6) and (2.7,4.2) .. (4.3,5.7);
+\end{tikzpicture}
+\vspace{1.1cm}
+\begin{center}
+  {\color{white}\Huge\bfseries Cryptographie par tresses}
+
+  \vspace{0.35cm}
+  {\color{white!80}\large Protocole a trois passes, forme normale et comparaison experimentale}
+
+
+  \vspace{0.8cm}
+  {\color{white!70}\large TIPE}
+\end{center}
+\end{frame}
+
+\begin{frame}{Plan}
+\vspace{0.2cm}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{1. Structure}
+Groupe de tresses : generateurs, relations, produit et inverse.
+\end{block}
+\begin{block}{2. Protocole}
+Cryptographie a trois passes et condition de commutation.
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{3. Tresses}
+Adaptation dans \(B_5\) et forme normale de Garside.
+\end{block}
+\begin{block}{4. Programme}
+Implementation, tests et comparaison experimentale.
+\end{block}
+\end{columns}
+\end{frame}
+
+% ----- Qu'est-ce qu'une tresse -----
+\begin{frame}{Qu'est ce qu'une tresse}
+  \centering
+  \begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1.2]
+    \braid[number of strands=5, thick]
+      s_1 s_2 s_3 s_4 s_3;
+  \end{tikzpicture}
+  \end{adjustbox}
+
+  \vspace{0.4cm}
+
+  \[
+  B_n = \text{groupe des tresses a } n \text{ brins.}
+  \]
+\end{frame}
+
+% ----- Générateur -----
+\begin{frame}{Generateur $\sigma_i$}
+On note pour tout $n \in \mathbb{N}$ 
+\centering
+\begin{tikzpicture}[scale=1]
+    \node at (-1, -0.6) {\LARGE $\sigma_i:$};
+    \braid[
+        number of strands=8,
+        thick
+        ]
+        s_4;
+
+    \foreach \x/\l in {1/1,2/2,3/\cdots,4/i,5/i+1,6/\cdots,7/n-1,8/n} {
+        \node[above] at (\x, 0) {$\l$};
+        \node[below] at (\x, -1.5) {$\l$};
+    }
+\end{tikzpicture}
+
+\vspace{0.4cm}
+\[
+\sigma_i \text{ croise les brins } i \text{ et } i+1.
+\]
+\end{frame}
+
+% ----- Produit -----
+\begin{frame}{Produit sur les tresses}
+  \centering
+  \begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1]
+    \braid[number of strands=3, thick] s_1 s_2;
+  \end{tikzpicture}
+  \end{adjustbox}
+  \quad $\times$ \quad
+  \begin{adjustbox}{valign=c}
+    \begin{tikzpicture}[scale=1]
+    \braid[number of strands=3, thick] s_2;
+    \end{tikzpicture}
+  \end{adjustbox}
+  \quad $=$ \quad
+  \begin{adjustbox}{valign=c}
+    \begin{tikzpicture}[scale=1]
+    \braid[number of strands=3, thick] s_1 s_2 s_2;
+    \end{tikzpicture}
+  \end{adjustbox}
+
+  \vspace{0.4cm}
+  Le produit est la concatenation verticale des tresses.
+\end{frame}
+
+% ----- Définition rigoureuse -----
+\begin{frame}{Definition de \(B_n\)}
+\begin{block}{Definition}
+L'ensembles de tresses a \(n\) brins, note \(B_n\), est l'esemble engendre par
+\[
+\sigma_1,\sigma_2,\ldots,\sigma_{n-1}
+\]
+avec les relations
+\[
+\forall (i,j) \in \llbracket 1, n - 1 \rrbracket \quad
+\left\{
+\begin{array}{ll}
+|i - j| = 1 & \Rightarrow \quad \sigma_i \sigma_j \sigma_i = \sigma_j \sigma_i \sigma_j \\
+|i - j| > 1 & \Rightarrow \quad \sigma_i \sigma_j = \sigma_j \sigma_i
+\end{array}
+\right.
+\]
+\end{block}
+
+
+\end{frame}
+
+% ------ Relations ----------------------------
+\begin{frame}{Relations dans le groupe de tresses}
+
+
+\vspace{0.3cm}
+\centering
+\begin{tabular}{c}
+{\small \(\sigma_1\sigma_2\sigma_1\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1]
+    \braid[number of strands=3, thick] s_1 s_2 s_1;
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+=
+\begin{tabular}{c}
+{\small \(\sigma_2\sigma_1\sigma_2\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1]
+    \braid[number of strands=3, thick] s_2 s_1 s_2;
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+\vspace{0.5cm}
+
+\begin{tabular}{c}
+{\small \(\sigma_1\sigma_3\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1]
+    \braid[number of strands=4, thick] s_1 s_3;
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+=
+\begin{tabular}{c}
+{\small \(\sigma_3\sigma_1\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=1]
+    \braid[number of strands=4, thick] s_3 s_1;
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+\end{frame}
+
+
+
+% ----- Associativité -----
+\begin{frame}{Structure de groupe}
+Le groupe de tresses possède :
+
+\begin{itemize}
+  \item un produit associatif ;
+  \item un élément neutre : la tresse sans croisement ;
+  \item l'inverse d'une tresse est son image miroir
+
+\end{itemize}
+
+\end{frame}
+
+% ----- Inversibilité -----
+\begin{frame}{Inversibilité}
+\centering
+\begin{tabular}{c}
+{\small \(b = \sigma_1\sigma_2\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=0.7]
+    \braid[style strands={1}{draw=red!80},style strands={2}{draw=green!70!black},style strands={3}{draw=blue!80},number of strands=3, thick]
+     s_1 s_2;
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+$\times$
+\begin{tabular}{c}
+{\small \(b^{-1} = \sigma_2^{-1}\sigma_1^{-1}\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=0.7]
+    \braid[style strands={1}{draw=red!80},style strands={2}{draw=green!70!black},style strands={3}{draw=blue!80},number of strands=3, thick]
+     s_2^{-1} s_1^{-1};
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+$=$
+\begin{tabular}{c}
+{\small \(b b^{-1} = \sigma_1\sigma_2\sigma_2^{-1}\sigma_1^{-1}\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=0.7]
+    \braid[style strands={1}{draw=red!80},style strands={2}{draw=green!70!black},style strands={3}{draw=blue!80},number of strands=3, thick]
+     s_1 s_2 s_2^{-1} s_1^{-1};
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+$=$
+\begin{tabular}{c}
+{\small \(e\)}\\[2mm]
+\begin{adjustbox}{valign=c}
+  \begin{tikzpicture}[scale=0.7]
+    \braid[style strands={1}{draw=red!80},style strands={2}{draw=green!70!black},style strands={3}{draw=blue!80},number of strands=3, thick]
+     (identity) (identity);
+  \end{tikzpicture}
+\end{adjustbox}
+\end{tabular}
+\end{frame}
+
+
+%----------Cryptographie à trois passes--------------------------
+\begin{frame}{Principe de la Cryptographie à trois passes}
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+  % Nodes for Alice and Bob
+  \node[draw=MainBlue, fill=MainBlue!10, thick, rounded corners, minimum width=2.8cm, minimum height=0.7cm] (Alice) at (0, 4.0) {\textbf{Alice} (clé $A$)};
+  \node[draw=AccentOrange, fill=AccentOrange!15, thick, rounded corners, minimum width=2.8cm, minimum height=0.7cm] (Bob) at (6, 4.0) {\textbf{Bob} (clé $B$)};
+
+  % Timelines
+  \draw[thick, dashed, draw=gray!60] (Alice.south) -- (0, -0.5);
+  \draw[thick, dashed, draw=gray!60] (Bob.south) -- (6, -0.5);
+
+  % Step 1: Alice encrypts & sends
+  \node[left, scale=0.85] at (-0.2, 3.0) {\parbox{2.2cm}{\raggedleft Message $m$\\$p_1 = A \cdot m$}};
+  \draw[->, thick, draw=MainBlue] (0, 2.7) -- node[above, scale=0.85, text=black] {Passe 1 : $p_1 = A \, m$} (6, 2.7);
+
+  % Step 2: Bob encrypts & sends back
+  \node[right, scale=0.85] at (6.2, 1.8) {\parbox{2.2cm}{\raggedright Reçoit $p_1$\\$p_2 = B \cdot p_1$}};
+  \draw[->, thick, draw=AccentOrange] (6, 1.5) -- node[above, scale=0.85, text=black] {Passe 2 : $p_2 = B A \, m$} (0, 1.5);
+
+  % Step 3: Alice decrypts & sends
+  \node[left, scale=0.85] at (-0.2, 0.6) {\parbox{2.2cm}{\raggedleft Reçoit $p_2$\\$p_3 = A^{-1} \cdot p_2$}};
+  \draw[->, thick, draw=MainBlue] (0, 0.3) -- node[above, scale=0.85, text=black] {Passe 3 : $p_3 = B \, m$} (6, 0.3);
+
+  % Step 4: Bob decrypts
+  \node[right, scale=0.85] at (6.2, -0.6) {\parbox{2.2cm}{\raggedright Reçoit $p_3$\\$m = B^{-1} \cdot p_3$}};
+\end{tikzpicture}
+\end{frame}
+
+
+
+\begin{frame}{Objectif : Forme normale de Garside}
+\begin{block}{Probleme}
+\begin{itemize}
+  \item Infinit\'e de mots pour une m\^eme tresse.
+  \item Comment d\'ecider de l'\'egalit\'e de deux mots ?
+\end{itemize}
+\end{block}
+
+\vspace{0.4cm}
+\begin{block}{Solution}
+Re\'ecrire toute tresse \(\beta \in B_n\) sous forme canonique unique :
+\[
+\boxed{\mathrm{NF}(\beta) = \Delta_n^p \, x_1 x_2 \dots x_r}
+\]
+\begin{itemize}
+  \item \(\Delta_n\) : \'el\'ement fondamental (demi-tour, voir diapo suivante)
+  \item \(p \in \mathbb{Z}\)
+  \item \(x_i \in B_n^+\) : facteurs simples
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{L'element fondamental \(\Delta_n\)}
+Formule g\'en\'erale :
+\[
+\Delta_n = (\sigma_1\sigma_2\cdots\sigma_{n-1})(\sigma_1\sigma_2\cdots\sigma_{n-2})\cdots(\sigma_1\sigma_2)\sigma_1
+\]
+
+\vspace{0.1cm}
+\begin{columns}[c,onlytextwidth]
+\column{0.44\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.75]
+  \braid[
+    number of strands=5,
+    height=0.55cm,
+    width=0.9cm,
+    line width=1.1pt,
+    style strands={1}{red!80},
+    style strands={2}{green!70!black},
+    style strands={3}{blue!80},
+    style strands={4}{orange!85!black},
+    style strands={5}{magenta!80}
+  ]
+  s_1 s_2 s_3 s_4 s_1 s_2 s_3 s_1 s_2 s_1;
+
+  \foreach \x/\l in {1/1,2/2,3/3,4/4,5/5} {
+    \node[above] at (\x, 0) {\tiny \(\l\)};
+    \node[below] at (\x, -6) {\tiny \(\l\)};
+  }
+\end{tikzpicture}
+
+\column{0.50\textwidth}
+\begin{block}{Interpretation}
+\begin{itemize}
+  \item \textbf{Geometrie} : Demi-tour complet.
+  \item \textbf{Permutation miroir} :
+    \[
+    i \longmapsto n - i + 1
+    \]
+\end{itemize}
+\end{block}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Etape 1 : Elimination des inverses}
+\begin{block}{Idee}
+Remplacer les croisements n\'egatifs \(\sigma_i^{-1}\) par des tresses positives.
+\end{block}
+
+\vspace{0.4cm}
+\begin{block}{Formule fondamentale}
+\[
+\boxed{\sigma_i^{-1} = \Delta_n^{-1} c_i}
+\]
+\begin{itemize}
+  \item \(\Delta_n\) : Él\'ement fondamental (demi-tour)
+  \item \(c_i \in B_n^+\) : Compl\'ement de \(\sigma_i\) (\(c_i \sigma_i = \Delta_n\))
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Exemple de l'etape 1 dans \(B_3\)}
+Tresse de d\'epart :
+\[
+x = \sigma_1 \sigma_2^{-1} \sigma_1^{-1} \sigma_2
+\]
+
+\vspace{0.4cm}
+Dans \(B_3\) (avec \(c_1 = \sigma_1\sigma_2\) et \(c_2 = \sigma_2\sigma_1\)) :
+\[
+x = \sigma_1 (\Delta_3^{-1} c_2) (\Delta_3^{-1} c_1) \sigma_2
+\]
+
+\vspace{0.4cm}
+\begin{center}
+\textcolor{AccentOrange}{\textbf{Resultat} : Les \(\Delta_3^{-1}\) sont intercal\'es.}
+\end{center}
+\end{frame}
+
+\begin{frame}{Les tresses simples}
+\begin{block}{Les briques (Tresses simples)}
+Diviseurs de \(\Delta_n\) :
+\[
+S_n = \{ x \in B_n^+ \mid x \le_L \Delta_n \}
+\]
+\begin{itemize}
+  \item Tresses positives o\`u deux brins se croisent au plus une fois.
+\end{itemize}
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{Etape 2 : Regroupement et glissement}
+\begin{block}{Propriete de glissement}
+\[
+\sigma_j \Delta_n^{-1} = \Delta_n^{-1} \sigma_{n-j}
+\]
+Permet de pousser tous les \(\Delta_n^{-1}\) vers la gauche.
+\end{block}
+
+\vspace{0.4cm}
+\begin{block}{Resultat}
+\[
+\boxed{\beta = \Delta_n^p \, u}
+\]
+\begin{itemize}
+  \item \(p \in \mathbb{Z}\) : puissance de \(\Delta_n\)
+  \item \(u \in B_n^+\) : tresse positive (sans inverses)
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Etape 3 : Decomposition gloutonne}
+\begin{block}{Principe}
+\'Ecrire \(u = x_1 x_2 \dots x_r\) avec \(x_i \in S_n\) maximaux.
+\end{block}
+
+\vspace{0.3cm}
+\begin{block}{Condition d'unicite (maximisation a gauche)}
+\[
+\boxed{\mathrm{PGCD}_L(x_i^{-1} \Delta_n, \, x_{i+1}) = e}
+\]
+\begin{itemize}
+  \item Pas de croisement commun possible entre le complément de \(x_i\) et \(x_{i+1}\).
+\end{itemize}
+\end{block}
+
+\vspace{0.3cm}
+\begin{center}
+\textcolor{AccentOrange}{\textbf{NF de Garside unique obtenue.}}
+\end{center}
+\end{frame}
+
+\begin{frame}{Adaptation aux tresses}
+\textbf{Sous-groupes commutants :}
+\begin{itemize}
+  \item Alice : $A \in \langle \sigma_1, \sigma_2 \rangle$ \quad (agit sur les brins 1, 2, 3)
+  \item Bob : $B \in \langle \sigma_4 \rangle$ \quad (agit sur les brins 4, 5)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Commutation des clés :}
+\[
+|i - j| \geq 2 \quad \Longrightarrow \quad A B = B A
+\]
+\end{frame}
+
+\begin{frame}{Fonctions cles de l'implementation OCaml}
+\begin{block}{Simplification et chiffrement}
+  \begin{itemize}
+    \item \texttt{simplifie t} : reduit la tresse (ex: \(\sigma_i \sigma_i^{-1} \to e\)).
+    \item \texttt{chiffre} / \texttt{dechiffre} : chiffrement \(k \, m\) / dechiffrement \(k^{-1} c\).
+  \end{itemize}
+\end{block}
+
+\begin{block}{Forme normale de Garside}
+  \begin{itemize}
+    \item \texttt{complement\_delta i} : mot positif \(c_i\) tel que \(\sigma_i^{-1} = \Delta^{-1} c_i\).
+    \item \texttt{delta\_positif t} : reecrit la tresse sous la forme \(\Delta^p u\) (\(u \in B_5^+\)).
+    \item \texttt{simples} : genere les \(120\) tresses simples de \(B_5\).
+    \item \texttt{forme\_normale t} : extrait la forme normale \(\Delta^p x_1 \cdots x_r\).
+  \end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Codage des phrases}
+\begin{block}{Lettre de rang \(r\)}
+\[
+r-1=4q+a.
+\]
+\end{block}
+
+\[
+\underbrace{\sigma_4\cdots\sigma_4}_{q\text{ fois}}\sigma_{a+1}.
+\]
+
+\vspace{0.35cm}
+\begin{block}{Exemple (lettre 'u')}
+\[
+r=21
+\quad\Rightarrow\quad
+20=5\times4+0
+\]
+\[
+\sigma_4^5\sigma_1.
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Resultats experimentaux}
+\begin{block}{Benchmark}
+\[
+1000\text{ phrases de }4\text{ mots}
+\]
+\end{block}
+
+\begin{center}
+\begin{tabular}{c|c}
+Methode & Temps total observe \\
+\hline
+Tresses dans \(B_5\) & environ \(0{,}45\) s \\
+Classique modulo 256 & environ \(0{,}01\) s
+\end{tabular}
+\end{center}
+\end{frame}
+
+\begin{frame}{Comparaison de la securite}
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{Approche Classique}
+\small
+\begin{itemize}
+  \item Rapide et lineaire.
+  \item Sensible a l'analyse frequentielle.
+\end{itemize}
+\end{block}
+
+\column{0.48\textwidth}
+\begin{block}{Cryptographie par Tresses}
+\small
+\begin{itemize}
+  \item Non-lineaire et non-commutatif.
+  \item Basee sur le probleme de conjugaison.
+\end{itemize}
+\end{block}
+\end{columns}
+
+\vspace{0.3cm}
+\begin{block}{Statut du protocole}
+\centering\small
+Prototype pedagogique dans \(B_5\). \\
+Securite reelle : \(B_n\) avec \(n \geq 80\).
+\end{block}
+\end{frame}
+
+\begin{frame}{Perspectives d'ouverture}
+\begin{block}{Pistes de developpement}
+\small
+\begin{itemize}
+  \item \textbf{Securisation} : Passage a des tresses de plus grande dimension (\(n \geq 80\)).
+  \item \textbf{Optimisation} : Amelioration des algorithmes de reduction en OCaml.
+  \item \textbf{Cryptanalyse} : Etude des attaques algebriques (par longueur, etc.).
+\end{itemize}
+\end{block}
+\end{frame}
+
+\appendix
+
+\begin{frame}{Annexe}
+Les elements suivants sont donnes en annexe :
+\begin{itemize}
+  \item Demonstration de la relation de glissement ;
+  \item Implementation du chiffrement par tresses ;
+  \item Implementation classique de comparaison.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Annexe : Demonstration de la relation de glissement}
+\begin{block}{Definition de \(\Delta_n\) et Lemmes locaux}
+On definit le mot fondamental \(\Delta_n\) et ses ecritures triangulaires :
+\[
+\Delta_n = P_{n-1}\Delta_{n-1} = \Delta_{n-1}R_{n-1}
+\]
+avec \(P_m = \sigma_1\cdots\sigma_m\) et \(R_m = \sigma_m\cdots\sigma_1\). 
+\begin{itemize}
+  \item \textbf{Lemme 1} : Si \(1 \leq i < m\), alors \(P_m \sigma_i = \sigma_{i+1} P_m\).
+  \item \textbf{Lemme 2} : Pour tout \(k \geq 2\), \(R_k \sigma_k = \sigma_{k-1} R_k\).
+\end{itemize}
+\end{block}
+\end{frame}
+
+\begin{frame}{Annexe : Demonstration du Lemme 1}
+\begin{block}{Demonstration du Lemme 1}
+Soit \(1 \leq i < m\). On a :
+\[
+P_m\sigma_i = \sigma_1\cdots\sigma_i\sigma_{i+1}\dots\sigma_m\sigma_i
+\]
+Puisque \(\sigma_i\) commute avec \(\sigma_{i+2},\dots,\sigma_m\) (car les indices different d'au moins 2) :
+\[
+P_m\sigma_i = \sigma_1\cdots\sigma_i\sigma_{i+1}\sigma_i\sigma_{i+2}\dots\sigma_m
+\]
+Par la relation de tresse \(\sigma_i\sigma_{i+1}\sigma_i = \sigma_{i+1}\sigma_i\sigma_{i+1}\) :
+\[
+P_m\sigma_i = \sigma_1\dots\sigma_{i-1}\sigma_{i+1}\sigma_i\sigma_{i+1}\sigma_{i+2}\dots\dots\sigma_m
+\]
+Enfin, \(\sigma_{i+1}\) commute avec \(\sigma_1,\dots,\sigma_{i-1}\) :
+\[
+P_m\sigma_i = \sigma_{i+1}\sigma_1\dots\sigma_{i-1}\sigma_i\sigma_{i+1}\sigma_{i+2}\dots\sigma_m = \sigma_{i+1}P_m \quad \qed
+\]
+La demonstration est analogue pour le Lemme 2.
+\end{block}
+\end{frame}
+
+\begin{frame}{Annexe : Recurrence - Initialisation}
+\begin{block}{Recurrence : Enonce \& Initialisation}
+Pour tout \(n \geq 2\), notons \(\mathcal{P}_n\) la propriete :
+\[
+\mathcal{P}_n : \quad \forall j \in \llbracket 1, n-1 \rrbracket, \quad \Delta_n \sigma_j = \sigma_{n-j} \Delta_n
+\]
+\textbf{Initialisation} : Pour \(n = 2\), l'unique valeur possible de \(j\) est \(j=1\) :
+\begin{itemize}
+  \item D'une part : \(\Delta_2\sigma_1 = \sigma_1^2\) (puisque \(\Delta_2 = \sigma_1\))
+  \item D'autre part : \(\sigma_{2-1}\Delta_2 = \sigma_1^2\)
+\end{itemize}
+On a bien \(\Delta_2\sigma_1 = \sigma_{2-1}\Delta_2\). Ainsi, \(\mathcal{P}_2\) est initialisee (vraie).
+\end{block}
+\end{frame}
+
+\begin{frame}{Annexe : Recurrence - Heredite (Cas \(1 \leq j \leq n-1\))}
+\begin{block}{Heredite : Cas \(1 \leq j \leq n-1\)}
+Soit \(n \geq 2\) un entier fixe. Supposons \(\mathcal{P}_n\) vraie (hypothese de recurrence).
+Montrons que \(\mathcal{P}_{n+1}\) est vraie, c'est-a-dire :
+\[
+\forall j \in \llbracket 1, n \rrbracket, \quad \Delta_{n+1} \sigma_j = \sigma_{n+1-j} \Delta_{n+1}
+\]
+Soit \(j \in \llbracket 1, n \rrbracket\).
+\textbf{Cas \(1 \leq j \leq n-1\)} : en utilisant \(\Delta_{n+1} = P_n \Delta_n\) :
+\[
+\Delta_{n+1} \sigma_j = P_n (\Delta_n \sigma_j) \stackrel{\mathcal{P}_n}{=} P_n \sigma_{n-j} \Delta_n
+\]
+Puisque \(j \geq 1\), on a \(n-j < n\). Par le Lemme 1 :
+\[
+P_n \sigma_{n-j} \Delta_n = \sigma_{n+1-j} P_n \Delta_n = \sigma_{n+1-j} \Delta_{n+1}
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}{Annexe : Recurrence - Heredite (Cas \(j = n\) \& Conclusion)}
+\begin{block}{Heredite : Cas \(j = n\) \& Conclusion}
+\textbf{Cas \(j = n\)} : en utilisant \(\Delta_{n+1} = \Delta_n R_n\) :
+\[
+\Delta_{n+1} \sigma_n = \Delta_n (R_n \sigma_n) \stackrel{\text{Lemme 2}}{=} \Delta_n \sigma_{n-1} R_n
+\]
+Par l'hypothese de recurrence \(\mathcal{P}_n\) appliquee au rang \(j=n-1\) :
+\[
+\Delta_n \sigma_{n-1} R_n = \sigma_1 \Delta_n R_n = \sigma_1 \Delta_{n+1}
+\]
+On a bien \(\sigma_{n+1-j}\Delta_{n+1}\) pour \(j=n\) car \(n+1-n=1\).
+
+L'heredite est ainsi verifiee pour tout \(j \in \llbracket 1, n \rrbracket\).
+
+\textbf{Conclusion} : La propriete est initialisee au rang 2 et est hereditaire. Par principe de recurrence, \(\mathcal{P}_n\) est vraie pour tout entier \(n \ge 2\).
+\end{block}
+\end{frame}
+
+\begin{frame}{Annexe : Passage aux inverses}
+\begin{block}{Passage aux inverses}
+Pour tout \(j \in \llbracket 1, n-1 \rrbracket\) :
+\[
+\Delta_n \sigma_j = \sigma_{n-j} \Delta_n
+\quad\Longrightarrow\quad
+\sigma_j \Delta_n^{-1} = \Delta_n^{-1} \sigma_{n-j} \quad \qed
+\]
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Annexe : code tresses}
+\IfFileExists{tipe_tresse.ml}
+  {\lstinputlisting{tipe_tresse.ml}}
+  {Le fichier \texttt{tipe\_tresse.ml} doit etre ajoute au projet Overleaf pour apparaitre ici.}
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Annexe : code classique}
+\IfFileExists{crypto_classique.ml}
+  {\lstinputlisting{crypto_classique.ml}}
+  {Le fichier \texttt{crypto\_classique.ml} doit etre ajoute au projet Overleaf pour apparaitre ici.}
+\end{frame}
+
+\end{document}
